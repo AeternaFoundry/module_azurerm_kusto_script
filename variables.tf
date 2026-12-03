@@ -65,6 +65,22 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_scripts : (
+        v.script_level == null || (contains(["Cluster", "Database"], v.script_level))
+      )
+    ])
+    error_message = "must be one of: Cluster, Database"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_scripts : (
+        v.principal_permissions_action == null || (contains(["RemovePermissionOnScriptCompletion", "RetainPermissionOnScriptCompletion"], v.principal_permissions_action))
+      )
+    ])
+    error_message = "must be one of: RemovePermissionOnScriptCompletion, RetainPermissionOnScriptCompletion"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
