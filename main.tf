@@ -20,5 +20,15 @@ resource "azurerm_kusto_script" "kusto_scripts" {
   script_content                     = each.value.script_content != null ? each.value.script_content : try(data.azurerm_key_vault_secret.script_content[each.key].value, null)
   script_level                       = each.value.script_level
   url                                = each.value.url
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

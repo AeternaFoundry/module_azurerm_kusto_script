@@ -9,13 +9,18 @@ Optional:
     - force_an_update_when_value_changed
     - principal_permissions_action
     - sas_token
-    - sas_token_key_vault_id (alternative to sas_token - read from Key Vault instead)
-    - sas_token_key_vault_secret_name (alternative to sas_token - read from Key Vault instead)
+    - sas_token_key_vault_id (with sas_token_key_vault_secret_name, reads sas_token from Key Vault instead)
+    - sas_token_key_vault_secret_name (with sas_token_key_vault_id, reads sas_token from Key Vault instead)
     - script_content
-    - script_content_key_vault_id (alternative to script_content - read from Key Vault instead)
-    - script_content_key_vault_secret_name (alternative to script_content - read from Key Vault instead)
+    - script_content_key_vault_id (with script_content_key_vault_secret_name, reads script_content from Key Vault instead)
+    - script_content_key_vault_secret_name (with script_content_key_vault_id, reads script_content from Key Vault instead)
     - script_level
     - url
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -32,6 +37,12 @@ EOT
     script_content_key_vault_secret_name = optional(string)
     script_level                         = optional(string)
     url                                  = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
