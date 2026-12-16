@@ -47,6 +47,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kusto_scripts : (
+        (v.sas_token_key_vault_id == null) == (v.sas_token_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both sas_token_key_vault_id and sas_token_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_scripts : (
+        (v.script_content_key_vault_id == null) == (v.script_content_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both script_content_key_vault_id and script_content_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_scripts : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.database_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_scripts : (
         v.force_an_update_when_value_changed == null || (length(v.force_an_update_when_value_changed) > 0)
       )
     ])
@@ -82,7 +106,7 @@ EOT
         v.script_level == null || (contains(["Cluster", "Database"], v.script_level))
       )
     ])
-    error_message = "must be one of: Cluster, Database"
+    error_message = "must be one of: \"Cluster\", \"Database\""
   }
   validation {
     condition = alltrue([
@@ -90,8 +114,7 @@ EOT
         v.principal_permissions_action == null || (contains(["RemovePermissionOnScriptCompletion", "RetainPermissionOnScriptCompletion"], v.principal_permissions_action))
       )
     ])
-    error_message = "must be one of: RemovePermissionOnScriptCompletion, RetainPermissionOnScriptCompletion"
+    error_message = "must be one of: \"RemovePermissionOnScriptCompletion\", \"RetainPermissionOnScriptCompletion\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
